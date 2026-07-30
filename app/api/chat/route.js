@@ -2,6 +2,9 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY
 
 export async function POST(req) {
   try {
+    if (!GROQ_API_KEY) {
+      return Response.json({ error: 'GROQ_API_KEY not configured' }, { status: 500 })
+    }
     const { messages } = await req.json()
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -11,9 +14,10 @@ export async function POST(req) {
       },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
-        messages: [{ role: 'system', content: 'You are a helpful AI assistant. Be concise, friendly, and helpful.' }, ...messages],
+        messages: [{ role: 'system', content: 'You are a helpful, friendly AI assistant. Be concise and clear. Use markdown for formatting when appropriate.' }, ...messages],
         stream: true,
         max_tokens: 2048,
+        temperature: 0.7,
       }),
     })
     if (!res.ok) {
